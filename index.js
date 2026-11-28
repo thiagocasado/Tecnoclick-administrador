@@ -3,8 +3,11 @@ import environments from "./src/api/config/environments.js";
 import express from "express";
 import cors from "cors";
 import productosRoutes from "./src/api/routes/productosRoutes.js";
+import  usuariosRoutes  from "./src/api/routes/usuariosRoutes.js";
 import {mostrarProductos} from "./src/api/controllers/productosController.js";
-
+import session from "express-session";
+import {iniciarSesion} from "./src/api/controllers/authController.js";
+import {requireLogin} from "./src/api/middlewares/middlewares.js";
 //==============================================================================
 
 const app = express();
@@ -27,19 +30,55 @@ app.use(cors());
 
 //middleware que permite recibir y procesar datos en formato JSON
 app.use(express.json()); 
+//lee los datos enviados por formularios html y los deja en req.body
+app.use(express.urlencoded({extended: false}));
 
+// Prepara req.session para que las rutas puedan guardar y leer la sesion
+app.use(session({
+       // Firma el identificador de sesion que viaja en la cookie
+    secret: environments.session_key,
+    // Guarda la sesion si hubo cambios
+    resave: false,
+    // Espera a que guardemos algun dato antes de guardar una sesion nueva
+    saveUninitialized: false
+}))
 app.use("/images", express.static("images"));
 
 // vincula las rutas relacionadas con productos
 // todas las rutas de productRoues van a comenzar con "/api/products"
 app.use("/api/productos",productosRoutes);
 
+// envia al router de usuarios los pedidos que empiezan con /api/usuarios
+// el post "/" del router queda disponible como post /api/usuarios.
+app.use("/api/usuarios", usuariosRoutes)
+
+
 // =============================================================================
 // RUTAS DE LAS VISTAs BACK
 
-// meustra la pag principal
-app.get("/productos", mostrarProductos)
+// Primero revisamos la sesion y despues mostramos el panel
+app.get("/productos", requireLogin, mostrarProductos);
+// muestra la pagina de login
+// Muestra el formulario de ingreso.
+app.get("/login", function (req, res) {
+    res.render("login");
+})
 
+// Cuando llega el formulario Express llama al controlador del login
+app.post("/login", iniciarSesion);
+
+// Recibe el pedido para cerrar la sesion
+app.post("/login/destroy", function(req,res){
+    // Elimina la sesion actual y avisa cuando termina
+    req.session.destroy(function (error){
+        if (error) {
+            return res.status(500).send("no se puede cerrar la sesion")
+        }
+
+        // Si se elimino la sesion volvemos al formulario
+        return res.redirect("/login");
+    })
+})
 // =================================================================================
 // prueba del servidor
 app.get("/api/prueba", function(req,res){
