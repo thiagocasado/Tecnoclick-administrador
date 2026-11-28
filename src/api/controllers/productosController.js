@@ -31,3 +31,15 @@ export async function listarCategorias(req, res) {
         
     }
 }
+// envia los prod de la bdd y los envia a la vista EJS
+export async function mostrarProductos(req, res){
+    try{
+        // trae los productos de la bdd
+        const productos = await Producto.obtenerTodos();
+        // renderiza la vista productos.ejs y le manda los productos obtenidos
+        res.render("productos",{productos: productos});
+    }catch(error){
+        console.error(error);
+        res.status(500).send("error al cargar los productos")
+    }
+}

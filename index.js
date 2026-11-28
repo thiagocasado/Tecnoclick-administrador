@@ -3,16 +3,43 @@ import environments from "./src/api/config/environments.js";
 import express from "express";
 import cors from "cors";
 import productosRoutes from "./src/api/routes/productosRoutes.js";
+import {mostrarProductos} from "./src/api/controllers/productosController.js";
 
-//===============================================================
+//==============================================================================
 
 const app = express();
 const PORT = environments.port;
+// =============================================================================
 
+// configuracion de EJS como base de cada pagina html desde el servidor
+app.set("view engine", "ejs");
+
+//setea donde se encuentran las vistas
+app.set("views", "./src/views")
+
+// =============================================================================
+// MIDDLEWArES Y RUTAS
+
+// habilita peticiones a la API
 app.use(cors());
-app.use(express.json()); //middleware
-app.use("/images", express.static("images"))
+
+//middleware que permite recibir y procesar datos en formato JSON
+app.use(express.json()); 
+
+app.use("/images", express.static("images"));
+
+// vincula las rutas relacionadas con productos
+// todas las rutas de productRoues van a comenzar con "/api/products"
 app.use("/api/productos",productosRoutes);
+
+// =============================================================================
+// RUTAS DE LAS VISTAs BACK
+
+// meustra la pag principal
+app.get("/productos", mostrarProductos)
+
+// =================================================================================
+// prueba del servidor
 app.get("/api/prueba", function(req,res){
     res.json({
         mensaje: "Backend de Technoclick funcionando"
@@ -25,7 +52,7 @@ app.get("/api/prueba", function(req,res){
 try {
     const conexion = await db.getConnection();
     console.log("Conexion con la bdd exitosa");
-    conexion.release(); //segundo plano
+    conexion.release(); //la libera y la deja en segundo plano
     app.listen(PORT, function(){
         console.log(`servidor iniciado en http://localhost:${PORT}`)
     });
