@@ -4,32 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TecnoClick | Productos</title>
-</head>
-<body>
-    <h1>Gestion de productos</h1>
-    <p>Productos:</p>
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Categoria</th>
-                <th>Precio</th>
-                <th>Estado</th>
-            </tr>
-        </thead>
 
-        <tbody>
-            <%productos.forEach(function (producto) { %>
-                <tr>
-                    <td><%= producto.id%></td>
-                    <td><%= producto.nombre%></td>
-                    <td><%=producto.categoria%></td>
-                    <td><%= producto.precio%></td>
-                    <td><%= producto.activo ? "Activo" : "Inactivo"%></td>
-                </tr>
-            <% }); %>
-        </tbody>
-    </table>
+<link rel="stylesheet" href="/css/productos.css">
+</head>
+
+
+<body>
+    <div class="contenedor">
+        <aside class="barra-lateral">
+            <h2>TecnoClick</h2>
+            <p>Panel administrador</p>
+        </aside>
+
+        <main class="contenido">
+
+            <h1>Gestion de productos</h1>
+            <p>Productos:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Categoria</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                
+                <tbody>
+                    <%productos.forEach(function (producto) { %>
+                        <tr>
+                            <td><%= producto.id%></td>
+                            <td><%= producto.nombre%></td>
+                            <td><%=producto.categoria%></td>
+                            <td><%= producto.precio%></td>
+                            <td><%= producto.activo ? "Activo" : "Inactivo"%></td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </main>
+    </div>
 </body>
 </html>

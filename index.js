@@ -17,6 +17,8 @@ app.set("view engine", "ejs");
 //setea donde se encuentran las vistas
 app.set("views", "./src/views")
 
+app.use(express.static("./src/public"));
+
 // =============================================================================
 // MIDDLEWArES Y RUTAS
 

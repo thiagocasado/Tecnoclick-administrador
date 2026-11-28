@@ -1,0 +1,27 @@
+/* GENERAL */
+
+:root{
+    --color-principal: #1e293b;
+    --color-fondo: #f5f5f5;
+    --color-texto:#333333;
+}
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background-color:var(--color-fondo);    
+    margin:0;
+}
+
+.contenedor{
+    display: flex;
+    min-height: 100vh;
+}
+.barra-lateral{
+    width: 250px;
+    background-color: var(--color-principal);
+    color: white;
+    padding:20px;
+    gap:10px;
+    display:flex;
+    flex-direction: column;
+}
