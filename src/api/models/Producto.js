@@ -37,11 +37,57 @@ async function obtenerActivoPorId(conexion,id) {
     return productos[0];
 }
 
+// recibe los datos del producto y los guarda en mysql
+async function crearProducto(nombre, categoria, precio, rutaImagen) {
+    // indica las columnas que vamos a completar
+    // activo vale uno para que el producto nuevo aparezca en la tienda
+    const sql = "INSERT INTO productos (nombre, categoria, precio, imagen, activo) VALUES (?, ?, ?, ?, 1)";
 
+    // pasa un valor por cada signo de pregunta en el mismo orden
+    // await espera a que mysql termine de guardar el producto
+    await db.query(sql, [nombre, categoria, precio, rutaImagen]);
+}
+// busca por id el producto que el administrador quiere editar
+async function buscarPorId(id) {
+    // el signo de pregunta recibe el id del producto elegido
+    const sql = "SELECT id, nombre, categoria, precio, imagen FROM productos WHERE id = ?";
+
+    // espera la consulta y toma la lista de filas que devuelve mysql
+    const [productos] = await db.query(sql, [id]);
+
+    // devuelve el producto encontrado o undefined si el id no existe
+    return productos[0];
+}
+
+// guarda los cambios del producto elegido en el panel
+async function actualizarProducto(id, nombre, categoria, precio, rutaImagen) {
+    // set indica que datos se modifican
+    // where hace que solo cambie el producto con el id indicado
+    const sql = "UPDATE productos SET nombre = ?, categoria = ?, precio = ?, imagen = ? WHERE id = ?";
+
+    // cada valor corresponde a un signo de pregunta en el mismo orden
+    // el id va al final porque corresponde al signo de pregunta del where
+    await db.query(sql, [nombre, categoria, precio, rutaImagen, id]);
+}
+
+// cambia el estado del producto elegido en el panel
+async function cambiarEstado(id, activo) {
+    // set indica que solo cambia la columna activo
+    // where limita el cambio al producto con ese id
+    const sql = "UPDATE productos SET activo = ? WHERE id = ?";
+
+    // el primer signo de pregunta recibe cero o uno
+    // el segundo recibe el id del producto elegido
+    await db.query(sql, [activo, id]);
+}
 
 export default{
     obtenerTodos,
     obtenerActivos,
     obtenerCategoriasActivas,
-    obtenerActivoPorId
+    obtenerActivoPorId,
+    crearProducto,
+    buscarPorId,
+    actualizarProducto,
+    cambiarEstado
 }

@@ -1,53 +1,91 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TecnoClick | Productos</title>
-
-<link rel="stylesheet" href="/css/productos.css">
+    <link rel="stylesheet" href="/css/productos.css">
 </head>
-
-
 <body>
     <div class="contenedor">
         <aside class="barra-lateral">
             <h2>TecnoClick</h2>
             <p>Panel administrador</p>
-            <%# Enviamos un pedido POST para cerrar la sesion actual %>
+
+            <%# envia un post para cerrar la sesion %>
             <form action="/login/destroy" method="post">
-                <button type="submit">Cerrar sesion</button>
+                <button type="submit">Cerrar sesión</button>
             </form>
         </aside>
 
         <main class="contenido">
+            <h1>Gestión de productos</h1>
 
-            <h1>Gestion de productos</h1>
-            <p>Productos:</p>
-            
+            <%# abre el formulario para agregar un producto %>
+            <a href="/productos/nuevo">Agregar producto</a>
+
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Categoria</th>
-                        <th>Precio</th>
-                        <th>Estado</th>
+                        <th scope="col">ID</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col">Precio</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acciones</th>
                     </tr>
                 </thead>
-                
-                <tbody>
-                    <%#Recorremos los productos que envia el controlador y generamos una fila por cada uno %>
-                    <%productos.forEach(function (producto) { %>
+
+                <%
+                    // junta las categorias sin repetirlas
+                    const categorias = [];
+                    productos.forEach(function (producto) {
+                        if (!categorias.includes(producto.categoria)) {
+                            categorias.push(producto.categoria);
+                        }
+                    });
+                %>
+
+                <%# crea un grupo de filas por categoria %>
+                <% categorias.forEach(function (categoria) { %>
+                    <tbody>
                         <tr>
-                            <td><%= producto.id%></td>
-                            <td><%= producto.nombre%></td>
-                            <td><%=producto.categoria%></td>
-                            <td><%= producto.precio%></td>
-                            <td><%= producto.activo ? "Activo" : "Inactivo"%></td>
+                            <%# el titulo de la categoria ocupa las seis columnas %>
+                            <th colspan="6" scope="rowgroup"><%= categoria %></th>
                         </tr>
-                    <% }); %>
-                </tbody>
+
+                        <%
+                            // elige los productos de la categoria actual
+                            const productosDeCategoria = productos.filter(function (producto) {
+                                return producto.categoria === categoria;
+                            });
+                        %>
+
+                        <%# muestra una fila por cada producto de la categoria %>
+                        <% productosDeCategoria.forEach(function (producto) { %>
+                            <tr>
+                                <td><%= producto.id %></td>
+                                <td><%= producto.nombre %></td>
+                                <td><%= producto.categoria %></td>
+                                <td><%= producto.precio %></td>
+                                <td><%= producto.activo ? "Activo" : "Inactivo" %></td>
+                                <td>
+                                    <%# usa el id de la fila para abrir la edicion %>
+                                    <a href="/productos/<%= producto.id %>/editar">Editar</a>
+
+                                    <%# si cancelas la confirmacion el formulario no se envia %>
+                                    <form action="/productos/<%= producto.id %>/estado" method="post"
+                                          onsubmit="return confirm('¿Confirmás el cambio de estado?')">
+                                        <%# envia cero para desactivar o uno para activar %>
+                                        <button type="submit" name="activo" value="<%= producto.activo ? 0 : 1 %>">
+                                            <%= producto.activo ? "Desactivar" : "Activar" %>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                <% }); %>
             </table>
         </main>
     </div>

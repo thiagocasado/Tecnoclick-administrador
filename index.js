@@ -6,10 +6,12 @@ import productosRoutes from "./src/api/routes/productosRoutes.js";
 import  usuariosRoutes  from "./src/api/routes/usuariosRoutes.js";
 // importa el router que recibe los pedidos del carrito
 import pedidosRoutes from "./src/api/routes/pedidosRoutes.js";
-import {mostrarProductos} from "./src/api/controllers/productosController.js";
 import session from "express-session";
 import {iniciarSesion} from "./src/api/controllers/authController.js";
-import {requireLogin} from "./src/api/middlewares/middlewares.js";
+// importa la comprobacion de sesion y la validacion del formulario
+import { validarSesionPanel, validarAltaProducto } from "./src/api/middlewares/middlewares.js";
+// importa las funciones del panel y de los formularios de productos
+import { mostrarProductos, guardarProducto, mostrarEditarProducto, guardarCambiosProducto, cambiarEstadoProducto} from "./src/api/controllers/productosController.js";
 //==============================================================================
 
 const app = express();
@@ -62,9 +64,31 @@ app.use("/api/pedidos", pedidosRoutes);
 // RUTAS DE LAS VISTAs BACK
 
 // Primero revisamos la sesion y despues mostramos el panel
-app.get("/productos", requireLogin, mostrarProductos);
+app.get("/productos", validarSesionPanel, mostrarProductos);
+// registra la ruta que abre el formulario para agregar un producto
+// requireLogin comprueba la sesion antes de mostrar la pantalla
+app.get("/productos/nuevo", validarSesionPanel, function (req, res) {
+    // express lee altaProducto ejs y envia el html al navegador
+    res.render("altaProducto");
+});
+// cuando llega el formulario express revisa primero la sesion
+// despues valida los datos y llama al controlador que guarda el producto
+app.post("/productos/nuevo", validarSesionPanel, validarAltaProducto, guardarProducto);
+
+// abre la pantalla de edicion del producto indicado en la direccion
+// express comprueba la sesion antes de llamar al controlador
+app.get("/productos/:id/editar", validarSesionPanel, mostrarEditarProducto);
+ 
+// recibe los cambios del formulario y comprueba primero la sesion
+// despues reutiliza la validacion del alta y llama al controlador de guardado
+app.post("/productos/:id/editar", validarSesionPanel, validarAltaProducto, guardarCambiosProducto);
 // muestra la pagina de login
-// Muestra el formulario de ingreso.
+// Muestra el formulario de ingreso
+
+// recibe el cambio de estado para el producto indicado en la direccion
+// express comprueba la sesion antes de llamar a cambiarEstadoProducto
+app.post("/productos/:id/estado", validarSesionPanel, cambiarEstadoProducto);
+
 app.get("/login", function (req, res) {
     res.render("login");
 })

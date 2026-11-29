@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%# configura los caracteres y el ancho de la pagina en celulares %>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <%# define el titulo de la pestana y carga los estilos del panel %>
+    <title>TecnoClick | Editar producto</title>
+    <link rel="stylesheet" href="/css/productos.css">
+</head>
+<body>
+    <main class="contenido">
+        <h1>Editar producto</h1>
+
+        <%# usa el id del producto para armar la direccion de guardado %>
+        <form action="/productos/<%= producto.id %>/editar" method="post">
+            <%# muestra el nombre que tiene guardado el producto %>
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" value="<%= producto.nombre %>" required>
+
+            <%# deja seleccionada la categoria actual del producto %>
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria" required>
+                <option value="Teclados" <% if (producto.categoria === "Teclados") { %>selected<% } %>>Teclados</option>
+                <option value="Mouse" <% if (producto.categoria === "Mouse") { %>selected<% } %>>Mouse</option>
+            </select>
+
+            <%# coloca el precio actual dentro del campo numerico %>
+            <label for="precio">Precio</label>
+            <input type="number" id="precio" name="precio" min="0.01" step="0.01" value="<%= producto.precio %>" required>
+
+            <%# muestra la ruta completa de la imagen que esta guardada %>
+            <label for="imagen">Ruta de la imagen</label>
+            <input type="text" id="imagen" name="imagen" value="<%= producto.imagen %>" required>
+
+            <%# envia los cambios cuando se toca el boton %>
+            <button type="submit">Guardar cambios</button>
+        </form>
+
+        <%# vuelve al listado sin enviar los cambios %>
+        <a href="/productos">Volver al panel</a>
+    </main>
+</body>
+</html>

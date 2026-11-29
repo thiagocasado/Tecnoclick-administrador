@@ -1,0 +1,60 @@
+
+/* pinta el fondo y deja espacio alrededor de la tarjeta */
+body {
+    margin: 0;
+    padding: 48px 16px;
+    background-color: #f3f3f3;
+    color: #17283a;
+    font-family: Arial, sans-serif;
+}
+
+/* centra la tarjeta y limita su ancho en pantallas grandes */
+main {
+    max-width: 360px;
+    margin: 0 auto;
+    padding: 24px;
+    background-color: white;
+    border-radius: 12px;
+}
+
+h1 {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 26px;
+}
+
+/* apila las etiquetas y los campos */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input,
+button {
+    padding: 10px 12px;
+    border: 1px solid #aeb8c4;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+/* destaca el boton que envia el formulario */
+button[type="submit"] {
+    margin-top: 6px;
+    background-color: #43546a;
+    color: white;
+}
+
+/* deja el acceso rapido como accion secundaria */
+#acceso-rapido {
+    background-color: white;
+    color: #43546a;
+}
+/* ajusta el tamano del logo y lo centra arriba del titulo */
+.logo-login {
+    display: block;
+    width: 280px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 16px;
+}

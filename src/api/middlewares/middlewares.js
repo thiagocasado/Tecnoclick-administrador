@@ -11,7 +11,7 @@ export function validarAltaUsuario(req,res,next) {
     //si llegaron ambos campos express continua con la siguiente funcion
     next()
 }
-export function requireLogin(req,res,next) {
+export function validarSesionPanel(req,res,next) {
     // si la sesion no tiene un usuario volvemos al formulario
     if (!req.session.user) {
         return res.redirect("/login");
@@ -75,5 +75,39 @@ export function validarSesion(req, res, next) {
         return res.status(401).json({mensaje: "inicia sesion para consultar las ventas"});
     }
     // si hay un usuario express sigue al controlador
+    next();
+}
+
+// revisa los datos del formulario antes de guardar el producto
+export function validarAltaProducto(req, res, next) {
+    // lee los campos usando los nombres del formulario
+    const { nombre, categoria, precio, imagen } = req.body || {};
+
+    // comprueba que el nombre tenga texto y entre en la columna de mysql
+    if (typeof nombre !== "string" || nombre.trim().length === 0 ||
+        nombre.trim().length > 50) {
+        return res.status(400).json({ mensaje: "Ingresá un nombre de hasta 50 caracteres" });
+    }
+
+    // acepta las dos categorias que mostramos en el formulario
+    if (categoria !== "Teclados" && categoria !== "Mouse") {
+        return res.status(400).json({ mensaje: "Elegí Teclados o Mouse" });
+    }
+
+    // convierte el texto del precio para poder compararlo como numero
+    const precioNumerico = Number(precio);
+
+    // el precio debe ser positivo y entrar en la columna de mysql
+    if (typeof precio !== "string" || !(precioNumerico > 0) ||
+        precioNumerico > 500000.00) {
+        return res.status(400).json({ mensaje: "Ingresá un precio válido" });
+    }
+
+    // comprueba que se haya escrito un nombre de archivo
+    if (typeof imagen !== "string" || imagen.trim().length === 0) {
+        return res.status(400).json({ mensaje: "Ingresá el nombre de la imagen" });
+    }
+
+    // si todos los datos pasaron express puede seguir al controlador
     next();
 }

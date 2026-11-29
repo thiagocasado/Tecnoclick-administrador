@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<%# indica que la pagina esta escrita en espanol %>
+<html lang="es">
+<head>
+    <%# permite mostrar tildes y otros caracteres del texto %>
+    <meta charset="UTF-8">
+
+    <%# adapta el ancho de la pagina al ancho del celular %>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <%# pone el nombre de la pantalla en la pestana del navegador %>
+    <title>TecnoClick | Agregar producto</title>
+
+    <%# carga la misma hoja de estilos que usa el panel %>
+    <link rel="stylesheet" href="/css/productos.css">
+</head>
+<body>
+    <%# contenido es la clase que usa el css del panel para esta seccion %>
+    <main class="contenido">
+        <h1>Agregar producto</h1>
+
+        <%# envia los datos del producto al servidor cuando tocas guardar %>
+        <form action="/productos/nuevo" method="post">
+
+            <%# for coincide con el id y permite enfocar el campo al tocar la etiqueta %>
+            <%# name indica con que nombre se envia el dato al servidor %>
+            <%# required pide completar el campo antes de enviar el formulario %>
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <%# select muestra las dos categorias del catalogo %>
+            <%# value es el dato que se envia cuando se elige una opcion %>
+            <%# la primera opcion tiene un valor vacio para obligar a elegir %>
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria" required>
+                <option value="">Elegí una categoría</option>
+                <option value="Teclados">Teclados</option>
+                <option value="Mouse">Mouse</option>
+            </select>
+
+            <%# number indica que el campo acepta un numero %>
+            <%# min pide un precio mayor que cero y step permite centavos %>
+            <label for="precio">Precio</label>
+            <input type="number" id="precio" name="precio" min="0.01" step="0.01" required>
+
+            <%# escribe el nombre de una imagen que ya existe en la carpeta images %>
+            <%# por ejemplo teclado usb con su extension png %>
+            <label for="imagen">Nombre del archivo de imagen</label>
+            <input type="text" id="imagen" name="imagen" placeholder="teclado-usb.png" required>
+
+            <%# submit envia el formulario a la ruta indicada en action %>
+            <button type="submit">Guardar producto</button>
+        </form>
+
+        <%# vuelve al listado sin enviar el formulario %>
+        <a href="/productos">Volver al panel</a>
+    </main>
+</body>
+</html>
