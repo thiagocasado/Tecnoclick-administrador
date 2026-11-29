@@ -26,23 +26,22 @@ async function  obtenerCategoriasActivas() {
     );
     return categorias;    
 }
-
-/*
-// PRUBEA POR CONSOLA
-async function probarProductos(){
-    try {
-        const productos = await obtenerTodos();
-        console.table(productos);
-    }catch(error){
-        console.error(error);
-    }finally{
-        await db.end();
-    }
+// busca un producto activo para tomar su precio desde mysql
+async function obtenerActivoPorId(conexion,id) {
+    // toma la lista de filas que devuelve la consulta
+    const [productos] = await conexion.query(
+        // busca por id y exige que el producto siga activo
+        "SELECT id, nombre,precio FROM productos WHERE id = ? and activo = 1",
+        [id]
+    );
+    return productos[0];
 }
 
-probarProductos();*/
+
+
 export default{
     obtenerTodos,
     obtenerActivos,
-    obtenerCategoriasActivas
+    obtenerCategoriasActivas,
+    obtenerActivoPorId
 }

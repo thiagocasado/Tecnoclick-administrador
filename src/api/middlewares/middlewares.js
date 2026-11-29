@@ -20,3 +20,60 @@ export function requireLogin(req,res,next) {
     next();
     
 }
+
+// revisa los datos del pedido antes de ejecutar el controlador 
+//comprueba el nombre y que haya productos con IDs y cantidades validos
+// Si encuentra un dato incorrecto, devuelve 400 y termina Si todo esta bien
+// llama a next() para continuar al controlador
+export function  validarPedido(req,res,next) {
+    // toma el nombre y la lista de productos que envio el cliente
+    // si falta el cuerpo usa un objeto vacio
+    const {cliente,productos} = req.body || {}
+    
+    // primero comprueba que el nombre sea texto para poder usar trim
+    // trim quita los espacios de los extremos
+    // el nombre debe tener entre uno y cien caracteres
+    if (typeof cliente != "string" || cliente.trim().length === 0 || cliente.trim().length > 100){
+        return res.status(400).json ({mensaje: "Ingresa un nombre de hasta 100 caracteres"});
+    } 
+    
+    // comprueba que productos sea una lista antes de revisar su largo
+    // una lista vacia tambien es invalida porque no hay nada para comprar
+    if (!Array.isArray(productos) || productos.length === 0){
+        return res.status(400).json({mensaje:"El pedido debe incluir al menos un producto"})
+    };
+
+    // guarda los ids de los productos que ya pasaron la validacion
+    const idsVistos = [];
+
+    // en cada vuelta producto contiene una entrada del carrito
+    for (let producto of productos){
+        // primero comprueba que la entrada tenga un valor
+        // despues revisa que el id y la cantidad sean enteros mayores que cero
+        if(!Number.isInteger(producto?.id) || producto.id<1 ||
+            !Number.isInteger(producto.cantidad) || producto.cantidad < 1){
+                return res.status(400).json({mensaje: "El id y la cantidad deben ser enteros positivos"}); 
+            }
+                       
+        // si el id ya esta guardado el producto vino repetido
+        // dos unidades del mismo producto deben venir en una entrada con cantidad dos
+        if(idsVistos.includes(producto.id)){
+            return res.status(400).json({mensaje: "cada producto debe aparecer una sola vez"});
+
+        }
+        // guarda el id para poder compararlo con los de las siguientes vueltas
+        idsVistos.push(producto.id);
+    }
+    next()
+}
+
+//comprueba que el administrador haya inciado sesion
+export function validarSesion(req, res, next) {
+    //si falta el usuario en la sesion devuelve un error en json
+    if (!req.session.user) {
+        // el 401 indica que el usuario debe iniciar sesion para consultar las ventas
+        return res.status(401).json({mensaje: "inicia sesion para consultar las ventas"});
+    }
+    // si hay un usuario express sigue al controlador
+    next();
+}

@@ -1,0 +1,102 @@
+// importa el modelo que consulta los productos en mysql
+import Producto from "../models/Producto.js";
+// importa el pool que usamos para hacer consultas a mysql
+import db from "../database/db.js";
+// importa los metodos que guardan el pedido y sus productos
+import Pedido from "../models/pedidos.js";
+
+// busca los precios yS prepara los datos que vamos a guardar
+async function prepararPedido(conexion,productos) {
+    // empieza el total de la compra en cero
+    let total = 0;
+
+    // guarda los datos de cada producto para el detalle del pedido
+    const detalle = [];
+
+    // item es una entrada del carrito con id y cantidad
+    for (let item of productos){
+        //busca el producto activo y toma su precio desde mysql
+        const producto = await Producto.obtenerActivoPorId(conexion, item.id);
+
+        // frena la preparacion si el producto no esta disponible
+        if(!producto){
+            return null;
+        }
+        // convierte el precio de mysql a un numero para hacer la cuenta
+        const precioUnitario = Number(producto.precio);
+
+        // suma el precio de todas las unidades de este producto
+        total += precioUnitario * item.cantidad;
+
+        // guarda los datos que despues van a la tabla detalle pedido
+        detalle.push({
+            productoId: producto.id,
+            nombre: producto.nombre,
+            cantidad: item.cantidad,
+            precioUnitario: precioUnitario
+        });
+    }
+    // devuelve el total y los datos de los productos de la compra
+    return {total,detalle};
+}
+
+// recibe un pedido que ya paso por el middleware de validacion
+export async function crearPedido(req, res) {
+    // toma el nombre y los productos que mando el carrito
+    const {cliente, productos} = req.body;
+
+    try{
+        //busca los precios en mysql y calcula el total
+        const preparado = await prepararPedido(db,productos);
+
+        // null indica que uno de los productos no esta disponible
+        if (!preparado){
+            return res.status(400).json({mensaje: "hay un producto que ya no esta disponible"});
+
+        }
+        // guarda la compra una vez y recupera el id que genero mysql
+        const pedidoId = await Pedido.crear(db, cliente.trim(), preparado.total);
+
+        // guarda una fila por producto usando siempre el mismo id de pedido
+        for (let item of preparado.detalle){
+            await Pedido.agregarDetalle(
+                db,
+                pedidoId,
+                item.productoId,
+                item.cantidad,
+                item.precioUnitario
+            );
+        }
+        // recupera la compra con la fecha que guardo mysql
+        const pedidoGuardado = await Pedido.buscarPorId(db, pedidoId);
+        // responde con los datos que necesita el frontend para mostrar el ticket
+        return res.status(201).json({
+            pedidoId,
+            cliente:pedidoGuardado.cliente,
+            fecha: pedidoGuardado.fecha,
+            total: preparado.total,
+            productos: preparado.detalle
+        });
+
+
+    }catch (error){
+        console.error(error);
+        // avisa al cliente que hubo un error al guardar
+        return res.status(500).json({mensaje: "no se pudo guardar el pedido"});
+    }
+}
+//responde con las ventas y los productos de cada venta
+export async function listarVentas(req,res) {
+    try {
+        const ventas = await Pedido.listarConProductos(db);
+        
+        //el 200 indica q la consulta salio bien
+        return res.status(200).json(ventas);
+    } catch (error) {
+        //muestra el error en la terminal del servidor
+        console.error(error);
+        
+        //el 500 indica que el servidor no pudo consultar las ventas
+        return res.status(500).json({mensaje: "no se pudieron consultar las ventas"})
+    }
+}

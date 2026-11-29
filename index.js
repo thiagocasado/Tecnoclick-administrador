@@ -4,6 +4,8 @@ import express from "express";
 import cors from "cors";
 import productosRoutes from "./src/api/routes/productosRoutes.js";
 import  usuariosRoutes  from "./src/api/routes/usuariosRoutes.js";
+// importa el router que recibe los pedidos del carrito
+import pedidosRoutes from "./src/api/routes/pedidosRoutes.js";
 import {mostrarProductos} from "./src/api/controllers/productosController.js";
 import session from "express-session";
 import {iniciarSesion} from "./src/api/controllers/authController.js";
@@ -51,6 +53,9 @@ app.use("/api/productos",productosRoutes);
 // envia al router de usuarios los pedidos que empiezan con /api/usuarios
 // el post "/" del router queda disponible como post /api/usuarios.
 app.use("/api/usuarios", usuariosRoutes)
+
+// envia las peticiones de api pedidos al router de pedidos
+app.use("/api/pedidos", pedidosRoutes);
 
 
 // =============================================================================
