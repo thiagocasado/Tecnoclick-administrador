@@ -3,26 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TecnoClick | Productos</title>
+    <title>TecnoAdmin | Productos</title>
+    <link rel="icon" type="image/png" href="/images/tecnoclick-mouse.png">
     <link rel="stylesheet" href="/css/productos.css">
 </head>
 <body>
     <div class="contenedor">
-        <aside class="barra-lateral">
-            <h2>TecnoClick</h2>
-            <p>Panel administrador</p>
-
+        <header class="barra-superior">
+            <!--<h2>TecnoClick</h2>-->
+            <img src="/../../images/tecnoclick-logo-blanco.png" alt="tecnoclick" class="logo">
+            <h2>Panel administrador</h2>
+                
             <%# envia un post para cerrar la sesion %>
             <form action="/login/destroy" method="post">
                 <button type="submit">Cerrar sesión</button>
             </form>
-        </aside>
+            
+        </header>
 
         <main class="contenido">
             <h1>Gestión de productos</h1>
 
             <%# abre el formulario para agregar un producto %>
-            <a href="/productos/nuevo">Agregar producto</a>
+            <a href="/productos/nuevo" class="boton-agregar">Agregar producto</a>
 
             <table>
                 <thead>

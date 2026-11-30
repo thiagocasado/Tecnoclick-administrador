@@ -9,10 +9,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <%# pone el nombre de la pantalla en la pestana del navegador %>
-    <title>TecnoClick | Agregar producto</title>
+    <title>TecnoAdmin | Agregar producto</title>
 
     <%# carga la misma hoja de estilos que usa el panel %>
-    <link rel="stylesheet" href="/css/productos.css">
+    <link rel="stylesheet" href="/css/altaProductos.css">
+    <link rel="icon" type="image/png" href="/images/tecnoclick-mouse.png">
+
 </head>
 <body>
     <%# contenido es la clase que usa el css del panel para esta seccion %>
@@ -20,7 +22,7 @@
         <h1>Agregar producto</h1>
 
         <%# envia los datos del producto al servidor cuando tocas guardar %>
-        <form action="/productos/nuevo" method="post">
+        <form action="/productos/nuevo" method="post" class="formulario">
 
             <%# for coincide con el id y permite enfocar el campo al tocar la etiqueta %>
             <%# name indica con que nombre se envia el dato al servidor %>
@@ -53,7 +55,7 @@
         </form>
 
         <%# vuelve al listado sin enviar el formulario %>
-        <a href="/productos">Volver al panel</a>
+        <a href="/productos" class="volver">Volver al panel</a>
     </main>
 </body>
 </html>

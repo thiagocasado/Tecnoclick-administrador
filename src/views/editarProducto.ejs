@@ -6,15 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <%# define el titulo de la pestana y carga los estilos del panel %>
-    <title>TecnoClick | Editar producto</title>
-    <link rel="stylesheet" href="/css/productos.css">
+    <title>TecnoAdmin | Editar producto</title>
+    <link rel="stylesheet" href="/css/altaProductos.css">
+    <link rel="icon" type="image/png" href="/images/tecnoclick-mouse.png">
 </head>
 <body>
     <main class="contenido">
         <h1>Editar producto</h1>
 
         <%# usa el id del producto para armar la direccion de guardado %>
-        <form action="/productos/<%= producto.id %>/editar" method="post">
+        <form action="/productos/<%= producto.id %>/editar" method="post" class="formulario">
             <%# muestra el nombre que tiene guardado el producto %>
             <label for="nombre">Nombre</label>
             <input type="text" id="nombre" name="nombre" value="<%= producto.nombre %>" required>
@@ -39,7 +40,7 @@
         </form>
 
         <%# vuelve al listado sin enviar los cambios %>
-        <a href="/productos">Volver al panel</a>
+        <a href="/productos" class="volver">Volver al panel</a>
     </main>
 </body>
 </html>
