@@ -1,10 +1,12 @@
 import { Router} from "express";
-import { validarAltaUsuario} from "../middlewares/middlewares.js";
+import { validarAltaUsuario, validarSesion} from "../middlewares/middlewares.js";
 import { crearUsuario } from "../controllers/usuariosController.js";
 
 const router = Router();
 
-//primero validamos los datos, si el middelware llama a next se crea la cuenta
-router.post("/", validarAltaUsuario, crearUsuario);
-
+// comprueba la sesion antes de validar los datos y crear la cuenta
+router.post("/", validarSesion, validarAltaUsuario, crearUsuario);
 export default router;
+
+
+

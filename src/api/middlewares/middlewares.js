@@ -4,6 +4,7 @@ export function validarAltaUsuario(req,res,next) {
 
     if (!datos.correo || !datos.contraseña) {
         //el 400 dice que flatan datos en la peticion
+        // el 400 indica que falta el correo o la contrasena
         return res.status(400).json({mensaje: "completa el correo y la contraseña"})
     }
     // Si falta algun dato, el return anterior envia el error 400 y termina el middleware
@@ -34,12 +35,14 @@ export function  validarPedido(req,res,next) {
     // trim quita los espacios de los extremos
     // el nombre debe tener entre uno y cien caracteres
     if (typeof cliente != "string" || cliente.trim().length === 0 || cliente.trim().length > 100){
+        // el 400 indica que el nombre del cliente falta o supera el largo permitido
         return res.status(400).json ({mensaje: "Ingresa un nombre de hasta 100 caracteres"});
     } 
     
     // comprueba que productos sea una lista antes de revisar su largo
     // una lista vacia tambien es invalida porque no hay nada para comprar
     if (!Array.isArray(productos) || productos.length === 0){
+        // el 400 indica que el pedido debe traer una lista con al menos un producto
         return res.status(400).json({mensaje:"El pedido debe incluir al menos un producto"})
     };
 
@@ -52,12 +55,14 @@ export function  validarPedido(req,res,next) {
         // despues revisa que el id y la cantidad sean enteros mayores que cero
         if(!Number.isInteger(producto?.id) || producto.id<1 ||
             !Number.isInteger(producto.cantidad) || producto.cantidad < 1){
+                // el 400 indica que el id y la cantidad deben ser enteros positivos
                 return res.status(400).json({mensaje: "El id y la cantidad deben ser enteros positivos"}); 
             }
                        
         // si el id ya esta guardado el producto vino repetido
         // dos unidades del mismo producto deben venir en una entrada con cantidad dos
         if(idsVistos.includes(producto.id)){
+            // el 400 indica que el mismo producto aparece mas de una vez
             return res.status(400).json({mensaje: "cada producto debe aparecer una sola vez"});
 
         }
@@ -72,6 +77,7 @@ export function validarSesion(req, res, next) {
     //si falta el usuario en la sesion devuelve un error en json
     if (!req.session.user) {
         // el 401 indica que el usuario debe iniciar sesion para consultar las ventas
+        // el 401 indica que hace falta iniciar sesion para consultar las ventas
         return res.status(401).json({mensaje: "inicia sesion para consultar las ventas"});
     }
     // si hay un usuario express sigue al controlador
@@ -86,11 +92,13 @@ export function validarAltaProducto(req, res, next) {
     // comprueba que el nombre tenga texto y entre en la columna de mysql
     if (typeof nombre !== "string" || nombre.trim().length === 0 ||
         nombre.trim().length > 50) {
+        // el 400 indica que el nombre del producto falta o supera el largo permitido
         return res.status(400).json({ mensaje: "Ingresá un nombre de hasta 50 caracteres" });
     }
 
     // acepta las dos categorias que mostramos en el formulario
     if (categoria !== "Teclados" && categoria !== "Mouse") {
+        // el 400 indica que la categoria enviada no es una de las permitidas
         return res.status(400).json({ mensaje: "Elegí Teclados o Mouse" });
     }
 
@@ -100,11 +108,13 @@ export function validarAltaProducto(req, res, next) {
     // el precio debe ser positivo y entrar en la columna de mysql
     if (typeof precio !== "string" || !(precioNumerico > 0) ||
         precioNumerico > 500000.00) {
+        // el 400 indica que el precio enviado no es valido
         return res.status(400).json({ mensaje: "Ingresá un precio válido" });
     }
 
     // comprueba que se haya escrito un nombre de archivo
     if (typeof imagen !== "string" || imagen.trim().length === 0) {
+        // el 400 indica que falta el nombre de la imagen
         return res.status(400).json({ mensaje: "Ingresá el nombre de la imagen" });
     }
 

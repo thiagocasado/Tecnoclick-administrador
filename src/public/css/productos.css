@@ -125,3 +125,9 @@ td button{
     padding:10px 10px;
     
 }
+/* separa los botones y permite que bajen de linea si falta espacio */
+.acciones-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}

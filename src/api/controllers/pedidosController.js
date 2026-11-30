@@ -51,6 +51,7 @@ export async function crearPedido(req, res) {
 
         // null indica que uno de los productos no esta disponible
         if (!preparado){
+            // el 400 indica que el pedido incluye un producto que no esta disponible
             return res.status(400).json({mensaje: "hay un producto que ya no esta disponible"});
 
         }
@@ -70,6 +71,7 @@ export async function crearPedido(req, res) {
         // recupera la compra con la fecha que guardo mysql
         const pedidoGuardado = await Pedido.buscarPorId(db, pedidoId);
         // responde con los datos que necesita el frontend para mostrar el ticket
+        // el 201 indica que el pedido se creo y se devuelve el ticket
         return res.status(201).json({
             pedidoId,
             cliente:pedidoGuardado.cliente,
@@ -82,6 +84,7 @@ export async function crearPedido(req, res) {
     }catch (error){
         console.error(error);
         // avisa al cliente que hubo un error al guardar
+        // el 500 indica que el servidor no pudo guardar el pedido
         return res.status(500).json({mensaje: "no se pudo guardar el pedido"});
     }
 }
@@ -91,12 +94,14 @@ export async function listarVentas(req,res) {
         const ventas = await Pedido.listarConProductos(db);
         
         //el 200 indica q la consulta salio bien
+        // el 200 indica que la consulta de ventas salio bien
         return res.status(200).json(ventas);
     } catch (error) {
         //muestra el error en la terminal del servidor
         console.error(error);
         
         //el 500 indica que el servidor no pudo consultar las ventas
+        // el 500 indica que el servidor no pudo consultar las ventas
         return res.status(500).json({mensaje: "no se pudieron consultar las ventas"})
     }
 }

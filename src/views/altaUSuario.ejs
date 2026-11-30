@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear administrador | TecnoClick</title>
+
+    <%# reutiliza los estilos y el icono del login %>
+    <link rel="stylesheet" href="/css/login.css">
+    <link rel="icon" type="image/png" href="/images/tecnoclick-mouse.png">
+</head>
+<body>
+    <%# main recibe el estilo de tarjeta blanca %>
+    <main>
+        <img class="logo-login" src="/images/tecnoclick-logo.png" alt="TecnoClick">
+        <h1>Crear administrador</h1>
+
+        <%# envia los datos al endpoint de alta de usuarios %>
+        <form action="/api/usuarios" method="post">
+            <label for="correo">Correo</label>
+            <input type="email" id="correo" name="correo" required>
+
+            <label for="contraseña">Contraseña</label>
+            <input type="password" id="contraseña" name="contraseña" required>
+
+            <button type="submit">Crear cuenta</button>
+        </form>
+
+        <%# vuelve al listado de productos %>
+        <p><a href="/productos">Volver al panel</a></p>
+    </main>
+</body>
+</html>

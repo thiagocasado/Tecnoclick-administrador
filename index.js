@@ -71,6 +71,13 @@ app.get("/productos/nuevo", validarSesionPanel, function (req, res) {
     // express lee altaProducto ejs y envia el html al navegador
     res.render("altaProducto");
 });
+
+// abre el formulario solo si hay una sesion iniciada
+app.get("/usuarios/nuevo", validarSesionPanel, function (req, res) {
+    res.render("altaUsuario");
+});
+
+
 // cuando llega el formulario express revisa primero la sesion
 // despues valida los datos y llama al controlador que guarda el producto
 app.post("/productos/nuevo", validarSesionPanel, validarAltaProducto, guardarProducto);
@@ -101,6 +108,7 @@ app.post("/login/destroy", function(req,res){
     // Elimina la sesion actual y avisa cuando termina
     req.session.destroy(function (error){
         if (error) {
+            // el 500 indica que fallo el cierre de sesion en el servidor
             return res.status(500).send("no se puede cerrar la sesion")
         }
 

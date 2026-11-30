@@ -1,23 +1,41 @@
 
 import Producto from "../models/Producto.js";
 
-export async function listarProductos(req,res) {
+// recibe el get del catalogo y responde con los productos de la pagina pedida
+export async function listarProductos(req, res) {
     try {
-       const pagina = Number(req.query.page || 1);
-        const offset = (pagina - 1) * 6;
-        console.log(offset);
-        
-        const categoria = req.query.categoria;
-        const productos = await Producto.obtenerActivos(offset,categoria);
-        res.json(productos);
-    } 
-    
-    catch (error) {
-        console.error(error);
-        res.status(500).json({
-            mensaje:"No se pudieron obtener los productos"
-        })
+        // req query tiene los datos que vienen despues del signo de pregunta en la url
+        ///api/productos?page=2
+        // si no viene page usamos la pagina uno
+        // number convierte el texto de la pagina a un numero
+        const pagina = Number(req.query.page || 1);
 
+        // offset indica cuantos productos saltar antes de mostrar esta pagina
+        // restamos uno porque en la primera pagina no hay que saltar productos
+        // multiplicamos por seis porque mostramos seis productos por pagina
+        const offset = (pagina - 1) * 6;
+
+        // muestra el offset en la terminal del servidor para comprobar la paginacion
+        console.log(offset);
+
+        // lee la categoria de la url si el cliente eligio un filtro
+        ///api/productos?page=2&categoria=Teclados
+        const categoria = req.query.categoria;
+
+        // llama al modelo para consultar los productos activos en mysql
+        // await espera los datos antes de responder al navegador
+        const productos = await Producto.obtenerActivos(offset, categoria);
+
+        // envia los productos en formato json al frontend
+        res.json(productos);
+    } catch (error) {
+        // muestra el error tecnico en la terminal del servidor
+        console.error(error);
+
+        // devuelve un 500 si el servidor no pudo obtener los productos
+        res.status(500).json({
+            mensaje: "No se pudieron obtener los productos"
+        });
     }
 }
 export async function listarCategorias(req, res) {

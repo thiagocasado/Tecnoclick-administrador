@@ -19,10 +19,12 @@ export async function crearUsuario(req, res) {
 
         // res representa la respuesta, El 201 indica que se creo la cuenta
         // y json() envia el mensaje en formato JSON
+        // el 201 indica que el usuario se creo correctamente
         res.status(201).json({mensaje: "usuario creado"})
     }catch(error){
         // Si falla la generacion del hash o el guardado, la ejecución llega aca
         // El 500 indica que hubo un error en el servidor
+        // el 500 indica que el servidor no pudo guardar el usuario
         res.status(500).json({mensaje: "no se puede crear el usuario"})
     }
     

@@ -16,6 +16,7 @@ export async function iniciarSesion(req, res) {
         // Si falta algun campo volvemos a mostrar el formulario con un mensaje
         // return termina la funcion antes de consultar MySQL
         if (!correo || !contraseña) {
+            // el 400 indica que faltan datos para iniciar sesion
             return res.status(400).render("login", {
                 error: "Completá el correo y la contraseña."
             });
@@ -27,6 +28,7 @@ export async function iniciarSesion(req, res) {
 
         // Si el correo no existe mostramos un error de credenciales
         if (!cuenta) {
+            // el 401 indica que no se pudo autenticar al usuario con el correo recibido
             return res.status(401).render("login", {
                 error: "Credenciales incorrectas."
             });
@@ -39,6 +41,7 @@ export async function iniciarSesion(req, res) {
 
         // Si la contraseña no coincide mostramos el mismo mensaje
         if (!coincide) {
+            // el 401 indica que la contrasena recibida no coincide
             return res.status(401).render("login", {
                 error: "Credenciales incorrectas."
             });
@@ -55,6 +58,7 @@ export async function iniciarSesion(req, res) {
         return res.redirect("/productos");
     } catch (error) {
         // Si una operacion falla mostramos un error del servidor en el login
+        // el 500 indica que el servidor no pudo completar el inicio de sesion
         return res.status(500).render("login", {
             error: "No se pudo iniciar sesión."
         });
