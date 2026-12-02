@@ -12,6 +12,7 @@ import {iniciarSesion} from "./src/api/controllers/authController.js";
 import { validarSesionPanel, validarAltaProducto } from "./src/api/middlewares/middlewares.js";
 // importa las funciones del panel y de los formularios de productos
 import { mostrarProductos, guardarProducto, mostrarEditarProducto, guardarCambiosProducto, cambiarEstadoProducto} from "./src/api/controllers/productosController.js";
+import exportRoutes from "./src/api/routes/exportRoutes.js"
 //==============================================================================
 
 const app = express();
@@ -59,6 +60,8 @@ app.use("/api/usuarios", usuariosRoutes)
 // envia las peticiones de api pedidos al router de pedidos
 app.use("/api/pedidos", pedidosRoutes);
 
+// envia las peticionees de exportacion al router correspondiente
+app.use("/api/export", exportRoutes)
 
 // =============================================================================
 // RUTAS DE LAS VISTAs BACK

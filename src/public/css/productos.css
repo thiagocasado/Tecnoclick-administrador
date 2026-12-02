@@ -69,7 +69,7 @@ body{
     /*margin: 0 0 25px;*/
 }
 
-.boton-agregar{
+.boton-panel{
     display: inline-block;
     background-color: var(--color-principal);
     color:white;
@@ -79,7 +79,7 @@ body{
     margin-bottom:25px; 
     font-weight:bold;
 }
-.boton-agregar:hover{
+.boton-panel:hover{
     background-color: var(--color-secundario);
 }
 

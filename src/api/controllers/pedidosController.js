@@ -4,7 +4,8 @@ import Producto from "../models/Producto.js";
 import db from "../database/db.js";
 // importa los metodos que guardan el pedido y sus productos
 import Pedido from "../models/pedidos.js";
-
+// impórta la libreria que permite crear archiovos excel
+import ExcelJS from "exceljs";
 // busca los precios yS prepara los datos que vamos a guardar
 async function prepararPedido(conexion,productos) {
     // empieza el total de la compra en cero
@@ -103,5 +104,66 @@ export async function listarVentas(req,res) {
         //el 500 indica que el servidor no pudo consultar las ventas
         // el 500 indica que el servidor no pudo consultar las ventas
         return res.status(500).json({mensaje: "no se pudieron consultar las ventas"})
+    }
+}
+//genera el archivo excel 
+export async function exportarVentasExcel(req,res){
+    try{
+        
+        // crea un nuevo libro excel
+        const libro = new ExcelJS.Workbook();
+        // crea una hoja dentro del archivo excel
+        const hoja = libro.addWorksheet("Ventas");
+        // obtiene los detalles de las ventas desde mysql
+        const ventas = await Pedido.listarConProductos(db);
+        // encabezados de las columndas
+        hoja.addRow([
+            "Pedido",
+            "Cliente",
+            "Fecha",
+            "Producto id",
+            "Cantidad",
+            "Precio unitario"
+        ])
+
+        // primer for que recorre los pedidos de cada venta
+        for (let pedido of ventas){
+            // segundo for que recorre los productos de cada pedido
+            for (let producto of pedido.productos){
+                // agrega una fila con los datos de la venta
+                hoja.addRow([
+                    pedido.id,
+                    pedido.cliente,
+                    pedido.fecha,
+                    producto.producto_id,
+                    producto.cantidad,
+                    producto.precio_unitario,
+                ])
+            }
+        }
+        hoja.columns.forEach(columna => {
+            columna.width = 20;
+        })
+        // le dice al navgador que la respuesta sera un excel descargable
+        res.setHeader(
+            "Content-Type",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        // indica el nombre del archivo descargado
+        res.setHeader(
+            "Content-Disposition",
+            "attachment; filename=ventas.xlsx"
+        )
+        // escribe el excell y lo envia al navegador
+        await libro.xlsx.write(res);
+        // corta la respuesta http
+        res.end();
+    }catch(error){
+        //muestra error en la terminal
+        console.error(error);
+        // mensaje informativo
+        return res.status(500).json({
+            mensaje:"no se pudo generar el archivo excel"
+        });
     }
 }

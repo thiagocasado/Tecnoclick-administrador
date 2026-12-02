@@ -5,7 +5,7 @@ import { Router } from "express";
 import { validarPedido, validarSesion } from "../middlewares/middlewares.js";
 
 // importa el controlador que guarda compras y el que lista ventas
-import { crearPedido, listarVentas } from "../controllers/pedidosController.js";
+import { crearPedido, listarVentas} from "../controllers/pedidosController.js";
 
 // crea el router de pedidos
 const router = Router();
