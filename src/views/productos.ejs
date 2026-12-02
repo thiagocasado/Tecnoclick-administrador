@@ -23,12 +23,19 @@
 
         <main class="contenido">
             <h1>Gestión de productos</h1>
-
             <%# agrupa los enlaces de alta del panel %>
             <div class="acciones-panel">
             <a href="/productos/nuevo" class="boton-panel">Agregar producto</a>
             <a href="/usuarios/nuevo" class="boton-panel">Crear administrador</a>
             <a href="/api/export/ventas" class="boton-panel">Dscargar Excel de ventas</a>
+            </div>
+            <div class="filtros-categorias">
+                <a href="/productos">Todos</a>
+                <% categorias.forEach(function(item){%>
+                    <a href="/productos?categoria=<%= encodeURIComponent(item.categoria)%>">
+                        <%= item.categoria %>
+                    </a>
+                <% }); %>
             </div>
 
             <table>
@@ -45,16 +52,16 @@
 
                 <%
                     // junta las categorias sin repetirlas
-                    const categorias = [];
+                    const categoriasMostradas = [];
                     productos.forEach(function (producto) {
-                        if (!categorias.includes(producto.categoria)) {
-                            categorias.push(producto.categoria);
+                        if (!categoriasMostradas.includes(producto.categoria)) {
+                            categoriasMostradas.push(producto.categoria);
                         }
                     });
                 %>
 
                 <%# crea un grupo de filas por categoria %>
-                <% categorias.forEach(function (categoria) { %>
+                <% categoriasMostradas.forEach(function (categoria) { %>
                     <tbody>
                         <tr>
                             <%# el titulo de la categoria ocupa las seis columnas %>
@@ -94,6 +101,24 @@
                     </tbody>
                 <% }); %>
             </table>
+            <div class="paginacion">
+                <!-- Boton "anterior" -->
+                <% if (pagina > 1) { %>
+                    <a href="/productos?page=<%= pagina - 1 %><%= categoria ? '&categoria=' + encodeURIComponent(categoria) : '' %>">
+                        Anterior
+                    </a>
+                <% } else { %>
+                    <button disabled>Anterior</button>
+                <% } %>
+                <!-- Boton "siguiente" -->
+                 <% if (haySiguiente) { %>
+                    <a href="/productos?page=<%= pagina + 1 %><%= categoria ? '&categoria=' + encodeURIComponent(categoria) : '' %>">
+                        Siguiente
+                    </a>
+                <% } else { %>
+                    <button disabled>Siguiente</button>
+                <% } %>
+            </div>
         </main>
     </div>
 </body>

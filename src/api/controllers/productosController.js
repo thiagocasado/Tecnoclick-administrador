@@ -50,6 +50,7 @@ export async function listarCategorias(req, res) {
         
     }
 }
+/*
 // envia los prod de la bdd y los envia a la vista EJS
 export async function mostrarProductos(req, res){
     try{
@@ -61,7 +62,44 @@ export async function mostrarProductos(req, res){
         console.error(error);
         res.status(500).send("error al cargar los productos")
     }
+}*/
+
+// envia los prod de la bdd y los envia a la vista EJS
+export async function mostrarProductos(req,res){
+    try{
+        //obtiene el numero de pagina solicitado
+        // usa "|| 1" por si no viene page en la URL
+        const pagina = Number(req.query.page || 1)
+        
+        //calcula cuantos productos debe saltear mysql
+        const offset = (pagina - 1) * 6;
+
+        // lee la categoria de la URL si el administradoraplico un filtro
+        // si no gat categoria seleccionada muestra toda la tabla
+        const categoria = req.query.categoria || "";   
+    
+        // obtiene los productos correspondientes a la pagina y categoria
+        const productos = await Producto.obtenerPaginados(categoria, offset);
+        //obtiene las categorias disponibles para mostar los otones de filtro
+        const categorias = await Producto.obtenerCategoriasActivas();
+        // verifica si hay productos para mostar en la pag siguiente
+        const haySiguiente = await Producto.existenMasProductos(categoria, offset)
+
+        //renderiza productos.ejs y le envia los datos necesarios
+        res.render("productos", {
+            productos: productos,
+            pagina: pagina,
+            categoria: categoria,
+            categorias:categorias,
+            haySiguiente:haySiguiente
+        });
+    }catch(error){
+        console.log(error);
+        // informa del error
+        res.status(500).send("error al cargar los productos")
+    }
 }
+
 
 // recibe los datos del formulario despues de la validacion
 export async function guardarProducto(req, res) {

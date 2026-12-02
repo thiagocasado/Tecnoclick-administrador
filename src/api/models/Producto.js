@@ -20,6 +20,44 @@ async function obtenerActivos(offset = 0, categoria){
     return productos;
 }
 
+// obtiene los productos de una pag filtrando productos si corresponde
+async function obtenerPaginados(categoria, offset){
+    let sql = "select * from productos ";
+    const valores = [];
+
+    // sis se selecciono una categoria agrega el filtro
+    if(categoria){
+        sql += "where categoria = ? ";
+        valores.push(categoria)
+    }
+    //ordena por id y trae 6 productos
+    sql += "order by id limit 6 offset ?"
+    valores.push(offset);
+
+    const [productos] = await db.query(sql,valores);
+
+    return productos;
+}
+
+async function existenMasProductos(categoria,offset){
+    let sql = "select * from productos ";
+    const valores = [];
+
+    // sis se selecciono una categoria agrega el filtro
+    if(categoria){
+        sql += "where categoria = ? ";
+        valores.push(categoria)
+    }
+    // busca unm producto despues de los 6 mostrados
+    sql += "order by id limit 1 offset ?"
+    valores.push(offset + 6);
+
+    const [productos] = await db.query(sql, valores)
+
+    //devuelve tru si encontro y false si no
+    return productos.length > 0;
+}
+
 async function  obtenerCategoriasActivas() {
     const [categorias] = await db.query(
         "select distinct categoria from productos where activo = 1"
@@ -86,6 +124,8 @@ export default{
     obtenerActivos,
     obtenerCategoriasActivas,
     obtenerActivoPorId,
+    obtenerPaginados,
+    existenMasProductos,
     crearProducto,
     buscarPorId,
     actualizarProducto,
