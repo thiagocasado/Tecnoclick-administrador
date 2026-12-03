@@ -16,11 +16,16 @@ export async function crearUsuario(req, res) {
         // Le pasamos al modelo el correo y el hash
         // El modelo ejecuta el INSERT y await espera a que MySQL termine
         await usuario.crear(correo, contrasenaHash)
-
+        
+        
+        /* CAMBIO TODO ESTO
         // res representa la respuesta, El 201 indica que se creo la cuenta
         // y json() envia el mensaje en formato JSON
         // el 201 indica que el usuario se creo correctamente
-        res.status(201).json({mensaje: "usuario creado"})
+        res.status(201).json({mensaje: "usuario creado"})*/
+        
+        // POR ESTO
+        res.redirect("/productos")
     }catch(error){
         // Si falla la generacion del hash o el guardado, la ejecución llega aca
         // El 500 indica que hubo un error en el servidor
